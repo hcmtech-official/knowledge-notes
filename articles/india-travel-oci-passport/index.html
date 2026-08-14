@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Trip — Travel Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #101109;
+    --board: #16180f;
+    --board-edge: #2b2e1e;
+    --amber: #f2b705;
+    --amber-dim: #8a6c07;
+    --cream: #ece7d8;
+    --cream-dim: #8f8b7a;
+    --ok: #4caf6d;
+    --ok-dim: #1f3527;
+    --warn: #e2543a;
+    --warn-dim: #3a2018;
+    --info: #57a0c9;
+    --info-dim: #172a33;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% -10%, rgba(242,183,5,0.06), transparent 45%),
+      radial-gradient(circle at 85% 110%, rgba(87,160,201,0.06), transparent 45%);
+    color: var(--cream);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: var(--amber); }
+
+  .wrap{
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 90px;
+  }
+
+  /* ---------- Header / departure board strip ---------- */
+  header{
+    padding: 48px 20px 28px;
+    border-bottom: 1px solid var(--board-edge);
+    margin-bottom: 6px;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    margin: 0 0 14px;
+  }
+
+  h1{
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: 0.01em;
+    margin: 0 0 18px;
+    color: var(--cream);
+  }
+
+  .route-board{
+    font-family: 'IBM Plex Mono', monospace;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    background: var(--board);
+    border: 1px solid var(--board-edge);
+    border-radius: 4px;
+    padding: 16px 18px;
+    font-size: 15px;
+  }
+
+  .route-board .seg{ color: var(--amber); font-weight: 600; }
+  .route-board .arrow{ color: var(--amber-dim); }
+  .route-board .meta{ color: var(--cream-dim); margin-left: auto; font-size: 13px; }
+
+  .traveller-line{
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--cream-dim);
+  }
+  .traveller-line strong{ color: var(--cream); font-weight: 500; }
+
+  /* ---------- Gate sections ---------- */
+  .gate{
+    margin-top: 34px;
+    border: 1px solid var(--board-edge);
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.012), transparent 40%);
+  }
+
+  .gate-head{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--board-edge);
+    background: rgba(255,255,255,0.015);
+  }
+
+  .gate-num{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--amber-dim);
+    letter-spacing: 0.08em;
+    min-width: 44px;
+  }
+
+  .gate-title{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cream);
+    flex: 1;
+  }
+
+  .status-flag{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .status-flag.warn{ background: var(--warn-dim); color: var(--warn); }
+  .status-flag.ok{ background: var(--ok-dim); color: var(--ok); }
+  .status-flag.info{ background: var(--info-dim); color: var(--info); }
+
+  .gate-body{
+    padding: 20px 20px 24px;
+  }
+
+  .gate-body p{ margin: 0 0 14px; color: var(--cream); }
+  .gate-body p:last-child{ margin-bottom: 0; }
+
+  .gate-body .lede{
+    font-size: 16px;
+    color: var(--cream);
+  }
+
+  .fine{
+    font-size: 13.5px;
+    color: var(--cream-dim);
+  }
+
+  .divider-mono{
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--board-edge);
+    font-size: 12px;
+    margin: 16px 0;
+    letter-spacing: 0.05em;
+  }
+
+  ul.checklist{
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+  }
+  ul.checklist li{
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 10px;
+    font-size: 14.5px;
+    color: var(--cream);
+  }
+  ul.checklist li::before{
+    content: "›";
+    position: absolute;
+    left: 4px;
+    color: var(--amber);
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .callout{
+    margin-top: 16px;
+    border-left: 3px solid var(--amber);
+    padding: 10px 16px;
+    background: rgba(242,183,5,0.06);
+    font-size: 14px;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout.correction{
+    border-left-color: var(--info);
+    background: rgba(87,160,201,0.07);
+  }
+
+  .link-row{
+    margin-top: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  code{
+    font-family: 'IBM Plex Mono', monospace;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid var(--board-edge);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--cream-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 560px){
+    header{ padding: 36px 16px 24px; }
+    .gate-body{ padding: 16px 16px 20px; }
+    .route-board .meta{ margin-left: 0; width: 100%; }
+    footer{ flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .gate{
+      animation: rise 0.5s ease both;
+    }
+    .gate:nth-of-type(1){ animation-delay: 0.05s; }
+    .gate:nth-of-type(2){ animation-delay: 0.12s; }
+    .gate:nth-of-type(3){ animation-delay: 0.19s; }
+    @keyframes rise{
+      from{ opacity: 0; transform: translateY(8px); }
+      to{ opacity: 1; transform: translateY(0); }
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Personal travel reference · not official advice</p>
+    <h1>India Trip — Travel Status Board</h1>
+    <div class="route-board">
+      <span class="seg">SYD</span><span class="arrow">✈</span>
+      <span class="seg">SIN</span><span class="arrow">✈</span>
+      <span class="seg">DEL</span>
+      <span class="meta">Return 24 Jan 2027</span>
+    </div>
+    <p class="traveller-line">Traveller: <strong>Alisha</strong> · Passport expires <strong>15 Jul 2027</strong> · Validity on return date: <strong>5 months, 21 days</strong></p>
+  </header>
+
+  <section class="gate">
+    <div class="gate-head">
+      <span class="gate-num">01</span>
+      <span class="gate-title">Passport validity via Singapore</span>
+      <span class="status-flag warn">ACTION NEEDED</span>
+    </div>
+    <div class="gate-body">
+      <p class="lede">5 months 21 days is under the 6‑month buffer most airlines and countries expect. It's not a hard rule everywhere — but it's not a safe bet either.</p>
+      <ul class="checklist">
+        <li>If Alisha stays <strong>airside only</strong> in Singapore (no immigration crossing), Singapore's own 6‑month rule doesn't technically apply — but airlines still enforce it at check‑in, because they're liable for a refused boarding at the destination.</li>
+        <li>India, as the destination, often expects 6 months' validity too — separate from anything Singapore requires.</li>
+        <li>Real traveller reports online are mixed: some got through with under 6 months, others were stopped or denied boarding. Route and airline dependent — not predictable.</li>
+      </ul>
+      <div class="callout">Best move: renew Alisha's passport before the trip rather than relying on a borderline validity window.</div>
+    </div>
+  </section>
+
+  <section class="gate">
+    <div class="gate-head">
+      <span class="gate-num">02</span>
+      <span class="gate-title">OCI after a passport renewal</span>
+      <span class="status-flag warn">ACTION NEEDED</span>
+    </div>
+    <div class="gate-body">
+      <p class="lede">Yes — renewing her Australian passport means her OCI record needs a separate update. It does not update automatically.</p>
+      <ul class="checklist">
+        <li>Cardholders under 20 must upload the new passport copy and a recent photo online whenever a new passport is issued.</li>
+        <li>A parent updating their own OCI does <em>not</em> refresh a child's record — each person's is separate.</li>
+        <li>Done online via the OCI Services portal — no physical card reissue needed.</li>
+        <li>Aim to complete the upload within 3 months of receiving the new passport.</li>
+      </ul>
+      <div class="link-row">Portal: <a href="https://ociservices.gov.in" target="_blank" rel="noopener">ociservices.gov.in</a></div>
+    </div>
+  </section>
+
+  <section class="gate">
+    <div class="gate-head">
+      <span class="gate-num">03</span>
+      <span class="gate-title">Mandatory health declaration</span>
+      <span class="status-flag info">INFO — RE‑CHECK CLOSER TO TRAVEL</span>
+    </div>
+    <div class="gate-body">
+      <p class="lede">A new health form — Air Suvidha 2.0 — is now required for everyone flying into India, including OCI holders.</p>
+      <div class="callout correction">Small correction: the requirement started <strong>25 June 2026</strong>, not 25 May — that's likely the date the underlying outbreak alert was declared.</div>
+      <ul class="checklist">
+        <li>Free, online, takes a few minutes — submitted up to 24 hours before arrival.</li>
+        <li>Applies to every international passenger regardless of nationality — Indian citizens, NRIs, OCI holders, and foreign nationals alike.</li>
+        <li>It's a precaution tied to an Ebola outbreak declared overseas — not an outbreak inside India.</li>
+        <li>Only use the official portal below — some lookalike sites charge a fake "service fee."</li>
+      </ul>
+      <div class="link-row">Portal: <a href="https://airsuvidha.civilaviation.gov.in" target="_blank" rel="noopener">airsuvidha.civilaviation.gov.in</a></div>
+      <p class="divider-mono">— — —</p>
+      <p class="fine">This is flagged as a temporary measure that can change or be withdrawn without notice. Since the return date is over a year out, re‑check the portal or the airline closer to the travel date.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Compiled from public sources, Aug 2026 — verify against official portals before travel.</span>
+    <span>Not legal or immigration advice.</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
